@@ -56,6 +56,42 @@ html.mobile.rotated body{overflow:hidden;position:fixed;inset:0}
 .mobile.rotated #app:not(.playing) .twocol{gap:12px}
 .mobile.rotated #app:not(.playing) .rolecard{min-height:clamp(95px,calc(49 * var(--uh)),210px)}
 .mobile.rotated #app:not(.playing) .rolecard img{width:clamp(44px,calc(18 * var(--uh)),86px);height:clamp(44px,calc(18 * var(--uh)),86px)}
+
+/* v3: visual controls and touch target are separate; use measured viewport axes. */
+.mobile #controls .move{width:clamp(108px,calc(20 * var(--uw)),168px);height:clamp(76px,30%,118px);left:0;bottom:0;}
+.mobile #movePad,.mobile #movePad.active{background:transparent;border:0;box-shadow:none;padding:0 3px 3px;gap:3px;justify-content:flex-end;align-items:center}
+.mobile #movePad .padTrack{width:90%;max-width:142px;height:34px;min-height:34px;background:#101b2bc9;border-color:#415670;}
+.mobile #movePad.active .padTrack{background:#243d55;border-color:#75a8d1}
+.mobile #padKnob{width:26px;height:26px}
+.mobile #moveHint{font-size:9px;opacity:.85}
+.mobile .brand::after{content:'v4';font-size:10px;color:var(--muted);margin-left:9px;letter-spacing:0;font-weight:500}
+html.mobile,html.mobile.rotated{--uw:var(--logical-w,1vw);--uh:var(--logical-h,1vh)}
+html.mobile body{margin:0;overflow:hidden}
+.mobile #app{width:calc(100 * var(--uw));height:calc(100 * var(--uh));overflow:auto;overscroll-behavior:none}
+.mobile #app.playing{overflow:hidden}
+.mobile.rotated #app{position:fixed;left:0;top:0;width:calc(100 * var(--uw));height:calc(100 * var(--uh));transform-origin:0 0;}
+.mobile.rotated #app{transform:translateX(var(--physical-width,100vw)) rotate(90deg)}
+.mobile #app:not(.playing) #menu{padding-bottom:4px}
+
+
+/* v4: UI always above gameplay controls; stable hit areas on touch screens. */
+#gamebar{position:relative;z-index:12;isolation:isolate;pointer-events:auto}
+#gamebar button,#result button,#menu button,#audioPanel button,header button{touch-action:manipulation}
+.mobile #gamebar button{min-height:34px;min-width:38px;padding:4px 9px;transform:none}
+.mobile #play{grid-template-rows:36px minmax(0,1fr)}
+.mobile #arena{width:min(calc((100 * var(--uh) - 44px - var(--safe-top) - var(--safe-bottom))*1.52778),calc(100 * var(--uw) - 125px - var(--safe-left) - var(--safe-right)))}
+.mobile #controls{pointer-events:none;z-index:auto}
+.mobile #controls .move{pointer-events:auto}
+.mobile #controls .actions{pointer-events:none}
+.mobile #controls .actions button{pointer-events:auto}
+.mobile #app.paused #controls .move,.mobile #app.paused #controls .actions button,.mobile #app.finished #controls .move,.mobile #app.finished #controls .actions button{pointer-events:none;opacity:.42}
+#arena:has(#result:not([hidden])){z-index:10}
+#result{pointer-events:auto}
+#result button{min-height:42px;transform:none}
+#fps:empty{display:none}
+#gamebar button:active,#result button:active{transform:none;background:#42617b}
+#gamebar button:disabled{opacity:.45;cursor:default}
+.mobile #audioPanel{z-index:20}
 </style></head><body><main id="app"><header><div class="brand">TAG <span>BATTLE</span></div><div class="headbuttons"><button id="audioBtn" aria-label="音量">🔊</button><button id="lang">English</button></div></header><section id="menu"><h1>TAG BATTLE</h1><p>ゲームを読み込み中… / Loading…</p><p>ボタンが表示されない場合は、公開URLをSafariまたはChromeで開いてください。ファイルのプレビューでは動作しないことがあります。</p></section><noscript><p>JavaScriptが実行できません。公開したWebページをSafariまたはChromeで開いてください。</p></noscript><section id="play" hidden><div id="gamebar"><button id="titleBtn"></button><button id="pauseBtn"></button><button id="touchBtn">Touch</button><span id="fps"></span></div><div id="arena"><canvas id="canvas" width="1100" height="720" aria-label="TAG BATTLE"></canvas><div id="result" hidden></div></div><div id="controls"><div class="move"><div id="movePad" role="group" aria-label="Swipe to move"><div class="padTrack"><span class="padArrow left">◀</span><span class="padArrow right">▶</span><span id="padKnob"></span></div><small id="moveHint">スワイプ移動</small></div></div><div class="actions"><button data-key="skill"><span>V</span><small id="skillLabel"></small></button><button data-key="ult"><span>B</span><small id="ultLabel"></small></button><button data-key="jump" aria-label="Jump">▲</button></div></div></section><aside id="audioPanel" hidden aria-label="Audio settings"><div class="audioTop"><strong id="audioTitle">音量</strong><span id="audioValue">45%</span></div><input type="range" id="audioVolume" min="0" max="100" value="45" aria-label="音量"><div class="audioTop"><button id="audioMute">ミュート</button><button id="audioClose">完了</button></div></aside></main><script>window.addEventListener('error',function(e){var m=document.getElementById('menu');if(m&&!m.hidden&&!m.querySelector('[data-action]'))m.innerHTML='<h1>TAG BATTLE</h1><p>起動エラー / Startup error</p><p></p>',m.lastElementChild.textContent=e.message||'JavaScript error';});</script><script>'use strict';
 const $=id=>document.getElementById(id), W=1100,H=720, BLUE='#37b9ff',RED='#ff5564';
 const platforms=[[20,680,1060,20],[140,570,310,12],[650,570,310,12],[395,460,310,12],[100,350,260,12],[740,350,260,12],[390,240,320,12],[120,130,180,12],[800,130,180,12]].map(([l,t,w,h])=>({l,t,r:l+w,b:t+h,w,h}));
@@ -115,7 +151,7 @@ function renderMenu(){
  $('lang').textContent=lang==='ja'?'English':'日本語';document.documentElement.lang=lang;
  const toolbar=game?$('gamebar'):document.querySelector('.headbuttons');for(const id of ['audioBtn','lang']){const el=$(id);if(el.parentElement!==toolbar){if(game)toolbar.insertBefore(el,$('fps'));else toolbar.append(el);}}
  updateScreenText();
- $('menu').hidden=!!game;$('play').hidden=!game;$('app').classList.toggle('playing',!!game);
+ $('menu').hidden=!!game;$('play').hidden=!game;$('app').classList.toggle('playing',!!game);$('app').classList.toggle('paused',!!game&&paused);$('app').classList.toggle('finished',!!game?.winner);$('pauseBtn').disabled=!!game?.winner;
  $('titleBtn').textContent=tr('Title');$('pauseBtn').textContent=tr(paused?'Resume':'Pause');$('touchBtn').textContent=tr('Touch');$('skillLabel').textContent=tr('Skill');$('ultLabel').textContent=tr('Ultimate');
  if(game){renderResult();return;}
  if(menu==='mode'){$('menu').innerHTML=`<h1>${tr('Choose your side')}</h1><p>${tr('Turn your phone sideways for a larger arena.')}</p><div class="twocol">${['runner','oni'].map((r,j)=>`<button class="rolecard" style="--accent:${j?RED:BLUE}" data-action="role:${r}"><img src="${imgURL(j?'oni':'nige')}" alt=""><strong>${tr(j?'Oni':'Runner')}</strong><small>${tr(j?'Catch the runner':'Survive until time runs out')}</small></button>`).join('')}</div>`;return;}
@@ -178,29 +214,63 @@ function draw(){if(!game)return;let g=game;rect(0,0,W,H,'#121b2c');for(let x=0;x
  for(let i=0;i<4;i++){let n=g.names[i],x=i<2?20:800,y=10+i%2*36,c=i<2?BLUE:RED,who=cpuSlot(i)?'CPU':i%2?'B':'V',avail=n==='Mine'?g.mines.length<3:g.cd[i]<=0;let status=n==='Mine'?(3-g.mines.length)+'/3':avail?tr('READY'):g.cd[i].toFixed(1);sprite(avail?(readyIcons[n]||icons[n]):icons[n],x,y,26,26,avail?1:.59);text(who+'  '+tr(n)+'  '+status,x+32,y+11,c,19);if(n==='Mine'){for(let j=0;j<3;j++)rect(x+j*94,y+27,90,5,j<3-g.mines.length?c:'#2d3a50');}else{rect(x,y+27,280,5,'#2d3a50');rect(x,y+27,280*(1-g.cd[i]/g.cdmax[i]),5,c);}}
  text(g.limit===null?'∞':Math.max(0,g.limit-g.elapsed).toFixed(1),550,35,'#edf3fa',56,'center','800');if(g.limit===null)text(g.elapsed.toFixed(1)+'s',550,76,'#a8b9cc',20,'center');if(paused&&!g.winner){rect(0,90,W,H-90,'#08111b99');text(tr('Paused'),550,360,'#fff',45,'center','700');}
 }
-function renderResult(){let r=$('result');r.hidden=!game?.winner;$('controls').style.visibility=r.hidden?'visible':'hidden';if(r.hidden)return;let won=(game.winner==='RUNNER WINS!')===(game.role==='runner');r.innerHTML=`<h2 style="color:${won?'#70d4b2':'#ff8290'}">${tr(won?'YOU WIN!':'YOU LOSE!')}</h2><div>${tr(game.winner)} · ${game.elapsed.toFixed(1)} s</div><div>${button('Rematch','rematch','class="primary"')} ${button('Title','title')}</div>`;}
+function renderResult(){let r=$('result');r.hidden=!game?.winner;$('app').classList.toggle('finished',!r.hidden);$('pauseBtn').disabled=!r.hidden;$('controls').style.visibility=r.hidden?'visible':'hidden';if(r.hidden)return;let won=(game.winner==='RUNNER WINS!')===(game.role==='runner');r.innerHTML=`<h2 style="color:${won?'#70d4b2':'#ff8290'}">${tr(won?'YOU WIN!':'YOU LOSE!')}</h2><div>${tr(game.winner)} · ${game.elapsed.toFixed(1)} s</div><div>${button('Rematch','rematch','class="primary"')} ${button('Title','title')}</div>`;}
 $('result').addEventListener('click',e=>{let a=e.target.closest('[data-action]')?.dataset.action;if(a==='rematch')startGame();if(a==='title')toTitle();});
-const keys=new Set(),pointers=new Map();let jumpPending=false,acc=0,last=performance.now(),fps=60;const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;let touch=mobile,blocked=false,padId=null,padDirection=0;document.documentElement.classList.toggle('mobile',mobile);
-function clearInput(){keys.clear();pointers.clear();resetPad();jumpPending=false;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
+const keys=new Set(),pointers=new Map();let jumpPending=false,acc=0,last=performance.now(),fps=60;const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);let touch=mobile,blocked=false,padId=null,padDirection=0;document.documentElement.classList.toggle('mobile',mobile);
+function clearInput(){keys.clear();if(padId!==null&&typeof padId==='number'){try{if(pad.hasPointerCapture(padId))pad.releasePointerCapture(padId);}catch{}}for(const [id,k] of pointers){if(typeof id==='number'){const b=document.querySelector('[data-key="'+k+'"]');try{if(b?.hasPointerCapture(id))b.releasePointerCapture(id);}catch{}}}pointers.clear();resetPad();jumpPending=false;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
 function startGame(){lockLandscape();unlockAudio();sfx('start');game=new Game();paused=false;acc=0;clearInput();renderMenu();}
 function toTitle(){game=null;role=null;menu='mode';paused=false;clearInput();renderMenu();}
-function pause(){if(game&&!game.winner){paused=!paused;acc=0;clearInput();renderMenu();}}
+function pause(){if(game&&!game.winner){paused=!paused;acc=0;clearInput();$('app').classList.toggle('paused',paused);$('pauseBtn').textContent=tr(paused?'Resume':'Pause');}}
 function action(k){if(!game||game.winner||paused||blocked)return;if(k==='jump')jumpPending=true;if(k==='skill'||k==='ult')game.skill((game.role==='oni'?2:0)+(k==='ult'?1:0));}
 function toggleLang(){lang=lang==='ja'?'en':'ja';renderMenu();}
 $('lang').onclick=toggleLang;$('titleBtn').onclick=toTitle;$('pauseBtn').onclick=pause;$('touchBtn').onclick=()=>{touch=!touch;$('app').classList.toggle('touch',touch);clearInput();};$('app').classList.toggle('touch',touch);
 function updateScreenText(){const jp=lang==='ja';$('moveHint').textContent=jp?'左右にスワイプ':'Swipe left / right';$('movePad').setAttribute('aria-label',jp?'左右にスワイプして移動':'Swipe to move');}
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-let rotated=false;
-function updateOrientation(){const next=mobile&&matchMedia('(orientation:portrait)').matches;if(next!==rotated){rotated=next;document.documentElement.classList.toggle('rotated',next);clearInput();acc=0;}blocked=false;}
-function lockLandscape(){if(!mobile)return;try{const o=screen.orientation;if(o&&typeof o.lock==='function')Promise.resolve(o.lock('landscape')).catch(()=>{});}catch{}}
+let rotated=false,layoutWidth=0,layoutHeight=0;
+function updateOrientation(){
+ if(!mobile){blocked=false;return;}
+ const vv=window.visualViewport, root=document.documentElement;
+ // Use the actual visible viewport rather than a media query or screen.orientation,
+ // which can be stale at iOS Home Screen launch or resume.
+ const w=Math.round(vv?.width||window.innerWidth||root.clientWidth),h=Math.round(vv?.height||window.innerHeight||root.clientHeight);
+ if(w<1||h<1)return;
+ const next=h>w;
+ if(w!==layoutWidth||h!==layoutHeight||next!==rotated){
+  layoutWidth=w;layoutHeight=h;rotated=next;
+  root.style.setProperty('--logical-w',((next?h:w)/100)+'px');
+  root.style.setProperty('--logical-h',((next?w:h)/100)+'px');
+  root.style.setProperty('--physical-width',w+'px');
+  root.classList.toggle('rotated',next);clearInput();acc=0;
+ }
+ blocked=false;
+}
+function refreshOrientation(){updateOrientation();for(const delay of [60,180,400,800])setTimeout(updateOrientation,delay);}
+function lockLandscape(){if(!mobile||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)return;try{const o=screen.orientation;if(o&&typeof o.lock==='function')Promise.resolve(o.lock('landscape')).catch(()=>{});}catch{}}
 if(mobile){document.addEventListener('pointerdown',lockLandscape,{once:true});document.addEventListener('touchend',lockLandscape,{once:true});}
 
-window.addEventListener('resize',updateOrientation);window.addEventListener('orientationchange',updateOrientation);
+window.addEventListener('resize',refreshOrientation);window.addEventListener('orientationchange',refreshOrientation);window.addEventListener('pageshow',refreshOrientation);window.addEventListener('focus',refreshOrientation);window.visualViewport?.addEventListener('resize',updateOrientation);screen.orientation?.addEventListener?.('change',refreshOrientation);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOrientation();});if(mobile)setInterval(()=>{if(!document.hidden)updateOrientation();},500);
 for(const type of ['contextmenu','selectstart','dragstart','dblclick']) document.addEventListener(type,e=>{if(e.target.closest?.('#app'))e.preventDefault();},{capture:true});
 for(const type of ['gesturestart','gesturechange','gestureend']) document.addEventListener(type,e=>{if(e.cancelable)e.preventDefault();},{passive:false,capture:true});
 // Do not cancel ordinary taps on menus or audio slider; only suppress native multitouch zoom.
-document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.target.closest?.('#app.playing')&&e.cancelable)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.target.closest?.('#controls')&&e.cancelable)e.preventDefault();},{passive:false});
 
+// A touch tap activates UI on release, even while another finger is on a game control.
+// Suppress the subsequent compatibility click so pause/resume cannot toggle twice.
+const uiSelector='#gamebar button,#result button,#menu button,#audioPanel button,header button';
+const uiTaps=new Map();let recentUITap=null;
+function uiButton(target){return target.closest?.(uiSelector);}
+function beginUITap(id,b,x,y){if(!b||b.disabled)return false;uiTaps.set(id,{b,x,y});return true;}
+function finishUITap(id,x,y){const t=uiTaps.get(id);uiTaps.delete(id);if(!t||!t.b.isConnected||t.b.disabled)return false;const r=t.b.getBoundingClientRect();if(Math.hypot(x-t.x,y-t.y)>24||x<r.left-7||x>r.right+7||y<r.top-7||y>r.bottom+7)return false;recentUITap={x,y,time:performance.now()};t.b.click();return true;}
+document.addEventListener('click',e=>{if(e.isTrusted&&recentUITap&&performance.now()-recentUITap.time<700&&Math.hypot(e.clientX-recentUITap.x,e.clientY-recentUITap.y)<30&&(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||e.detail!==0)){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+if(window.PointerEvent){
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=uiButton(e.target);if(beginUITap(e.pointerId,b,e.clientX,e.clientY)){e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}}},{capture:true,passive:false});
+ document.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&uiTaps.has(e.pointerId)){e.preventDefault();finishUITap(e.pointerId,e.clientX,e.clientY);}},{capture:true,passive:false});
+ for(const name of ['pointercancel','lostpointercapture'])document.addEventListener(name,e=>uiTaps.delete(e.pointerId),true);
+}else{
+ document.addEventListener('touchstart',e=>{const b=uiButton(e.target);if(!b)return;for(const t of e.changedTouches)beginUITap(t.identifier,b,t.clientX,t.clientY);},{capture:true,passive:true});
+ document.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(uiTaps.has(t.identifier)){if(e.cancelable)e.preventDefault();finishUITap(t.identifier,t.clientX,t.clientY);}},{capture:true,passive:false});
+ document.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)uiTaps.delete(t.identifier);},true);
+}
 const pad=$('movePad');function resetPad(){padId=null;padDirection=0;pad.classList.remove('active');pad.style.setProperty('--knob','50%');pad.querySelectorAll('.padArrow').forEach(e=>e.classList.remove('on'));}
 function movePad(x,y){const r=pad.getBoundingClientRect();let v=clamp(rotated?(y-r.top)/Math.max(1,r.height):(x-r.left)/Math.max(1,r.width),0,1);padDirection=v<.47?-1:v>.53?1:0;pad.style.setProperty('--knob',(17+v*66)+'%');pad.querySelector('.left').classList.toggle('on',padDirection<0);pad.querySelector('.right').classList.toggle('on',padDirection>0);}
 function padDown(id,x,y){if(padId!==null||blocked||!game||game.winner||paused)return;padId=id;pad.classList.add('active');movePad(x,y);}
@@ -214,10 +284,10 @@ for(const b of document.querySelectorAll('[data-key]')){
  else{b.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)down(t.identifier);},{passive:false});for(const type of ['touchend','touchcancel'])b.addEventListener(type,e=>{e.preventDefault();for(const t of e.changedTouches)release(t.identifier);},{passive:false});b.addEventListener('mousedown',e=>{e.preventDefault();down('mouse');});window.addEventListener('mouseup',()=>release('mouse'));}
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-window.addEventListener('blur',()=>{clearInput();if(game&&!game.winner&&!paused)pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(game&&!game.winner&&!paused)pause();}});
+window.addEventListener('blur',()=>{clearInput();if(!mobile&&game&&!game.winner&&!paused)pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(game&&!game.winner&&!paused)pause();}});
 const held=k=>[...keys].some(code=>mapping[code]===k)||[...pointers.values()].includes(k)||(k==='left'&&padDirection<0)||(k==='right'&&padDirection>0);
-function loop(now){let dt=Math.min(.067,Math.max(0,(now-last)/1000));last=now;if(dt>0)fps=fps*.93+.07/dt;if(game&&!paused&&!game.winner&&!blocked){acc+=dt;let steps=0;while(acc>=1/60&&steps<4){game.update(1/60,Number(held('right'))-Number(held('left')),jumpPending);jumpPending=false;acc-=1/60;steps++;}if(steps>=4)acc=0;}draw();$('fps').textContent=debug&&game?`FPS ${Math.round(fps)} | AI ${Math.max(game.ai.ms,game.escape.ms,game.cloneAI.ms).toFixed(1)} ms`:'';requestAnimationFrame(loop);}
+function loop(now){let dt=Math.min(.067,Math.max(0,(now-last)/1000));last=now;if(dt>0)fps=fps*.93+.07/dt;if(game&&!paused&&!game.winner&&!blocked){acc+=dt;let steps=0;while(acc>=1/60&&steps<4){game.update(1/60,Number(held('right'))-Number(held('left')),jumpPending);jumpPending=false;acc-=1/60;steps++;}if(steps>=4)acc=0;}draw();const fpsText=debug&&game?`FPS ${Math.round(fps)} | AI ${Math.max(game.ai.ms,game.escape.ms,game.cloneAI.ms).toFixed(1)} ms`:'';if($('fps').textContent!==fpsText)$('fps').textContent=fpsText;requestAnimationFrame(loop);}
 document.documentElement.classList.toggle('standalone',standalone());
-renderMenu();updateOrientation();if(standalone())lockLandscape();requestAnimationFrame(loop);
-if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline setup:',e)));}
+renderMenu();refreshOrientation();if(standalone())lockLandscape();requestAnimationFrame(loop);
+if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(e=>console.warn('Offline setup:',e)));}
 </script></body></html>
