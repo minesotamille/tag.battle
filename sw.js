@@ -1,4 +1,4 @@
-const CACHE='tag-battle-pwa-v1';
+const CACHE='tag-battle-pwa-v2';
 const base=new URL('./',self.location.href);
 const index=new URL('index.html',base).href;
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting()));});
