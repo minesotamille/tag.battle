@@ -64,7 +64,7 @@ html.mobile.rotated body{overflow:hidden;position:fixed;inset:0}
 .mobile #movePad.active .padTrack{background:#243d55;border-color:#75a8d1}
 .mobile #padKnob{width:26px;height:26px}
 .mobile #moveHint{font-size:9px;opacity:.85}
-.mobile .brand::after{content:'v4';font-size:10px;color:var(--muted);margin-left:9px;letter-spacing:0;font-weight:500}
+.mobile .brand::after{content:'v5';font-size:10px;color:var(--muted);margin-left:9px;letter-spacing:0;font-weight:500}
 html.mobile,html.mobile.rotated{--uw:var(--logical-w,1vw);--uh:var(--logical-h,1vh)}
 html.mobile body{margin:0;overflow:hidden}
 .mobile #app{width:calc(100 * var(--uw));height:calc(100 * var(--uh));overflow:auto;overscroll-behavior:none}
@@ -92,7 +92,20 @@ html.mobile body{margin:0;overflow:hidden}
 #gamebar button:active,#result button:active{transform:none;background:#42617b}
 #gamebar button:disabled{opacity:.45;cursor:default}
 .mobile #audioPanel{z-index:20}
-</style></head><body><main id="app"><header><div class="brand">TAG <span>BATTLE</span></div><div class="headbuttons"><button id="audioBtn" aria-label="音量">🔊</button><button id="lang">English</button></div></header><section id="menu"><h1>TAG BATTLE</h1><p>ゲームを読み込み中… / Loading…</p><p>ボタンが表示されない場合は、公開URLをSafariまたはChromeで開いてください。ファイルのプレビューでは動作しないことがあります。</p></section><noscript><p>JavaScriptが実行できません。公開したWebページをSafariまたはChromeで開いてください。</p></noscript><section id="play" hidden><div id="gamebar"><button id="titleBtn"></button><button id="pauseBtn"></button><button id="touchBtn">Touch</button><span id="fps"></span></div><div id="arena"><canvas id="canvas" width="1100" height="720" aria-label="TAG BATTLE"></canvas><div id="result" hidden></div></div><div id="controls"><div class="move"><div id="movePad" role="group" aria-label="Swipe to move"><div class="padTrack"><span class="padArrow left">◀</span><span class="padArrow right">▶</span><span id="padKnob"></span></div><small id="moveHint">スワイプ移動</small></div></div><div class="actions"><button data-key="skill"><span>V</span><small id="skillLabel"></small></button><button data-key="ult"><span>B</span><small id="ultLabel"></small></button><button data-key="jump" aria-label="Jump">▲</button></div></div></section><aside id="audioPanel" hidden aria-label="Audio settings"><div class="audioTop"><strong id="audioTitle">音量</strong><span id="audioValue">45%</span></div><input type="range" id="audioVolume" min="0" max="100" value="45" aria-label="音量"><div class="audioTop"><button id="audioMute">ミュート</button><button id="audioClose">完了</button></div></aside></main><script>window.addEventListener('error',function(e){var m=document.getElementById('menu');if(m&&!m.hidden&&!m.querySelector('[data-action]'))m.innerHTML='<h1>TAG BATTLE</h1><p>起動エラー / Startup error</p><p></p>',m.lastElementChild.textContent=e.message||'JavaScript error';});</script><script>'use strict';
+/* v5: comfortable touch targets and a separate resume overlay. */
+.mobile #play{grid-template-rows:48px minmax(0,1fr)}
+.mobile #gamebar{gap:8px;align-items:center;align-self:start;min-height:46px;margin:0}
+.mobile #gamebar button{min-height:44px;min-width:44px;font-size:13px;padding:6px 12px;flex-shrink:0}
+.mobile #gamebar #titleBtn{min-width:72px;margin-right:0}
+.mobile #gamebar #pauseBtn{min-width:96px;margin-right:auto;background:#304b65;border-color:#6789a8;font-weight:700}
+.mobile #arena{width:min(calc((100 * var(--uh) - 56px - var(--safe-top) - var(--safe-bottom))*1.52778),calc(100 * var(--uw) - 125px - var(--safe-left) - var(--safe-right)))}
+#pauseOverlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;line-height:1.4;background:#08111bba;z-index:5;pointer-events:auto;touch-action:none}
+#pauseOverlay strong{font-size:clamp(18px,3vw,28px)}
+#resumeBtn{min-width:158px;min-height:54px;padding:9px 24px;font-size:18px;font-weight:700;background:#28574f;border-color:#70d4b2;touch-action:none;transform:none}
+#pauseBtn{touch-action:none!important}
+#result button{min-height:48px;min-width:95px;margin:3px}
+.mobile #fps{font-size:10px;position:absolute;top:100%;right:0;pointer-events:none}
+</style></head><body><main id="app"><header><div class="brand">TAG <span>BATTLE</span></div><div class="headbuttons"><button id="audioBtn" aria-label="音量">🔊</button><button id="lang">English</button></div></header><section id="menu"><h1>TAG BATTLE</h1><p>ゲームを読み込み中… / Loading…</p><p>ボタンが表示されない場合は、公開URLをSafariまたはChromeで開いてください。ファイルのプレビューでは動作しないことがあります。</p></section><noscript><p>JavaScriptが実行できません。公開したWebページをSafariまたはChromeで開いてください。</p></noscript><section id="play" hidden><div id="gamebar"><button id="titleBtn"></button><button id="pauseBtn"></button><button id="touchBtn">Touch</button><span id="fps"></span></div><div id="arena"><canvas id="canvas" width="1100" height="720" aria-label="TAG BATTLE"></canvas><div id="pauseOverlay" hidden><strong id="pauseHeading"></strong><button id="resumeBtn" class="primary"></button></div><div id="result" hidden></div></div><div id="controls"><div class="move"><div id="movePad" role="group" aria-label="Swipe to move"><div class="padTrack"><span class="padArrow left">◀</span><span class="padArrow right">▶</span><span id="padKnob"></span></div><small id="moveHint">スワイプ移動</small></div></div><div class="actions"><button data-key="skill"><span>V</span><small id="skillLabel"></small></button><button data-key="ult"><span>B</span><small id="ultLabel"></small></button><button data-key="jump" aria-label="Jump">▲</button></div></div></section><aside id="audioPanel" hidden aria-label="Audio settings"><div class="audioTop"><strong id="audioTitle">音量</strong><span id="audioValue">45%</span></div><input type="range" id="audioVolume" min="0" max="100" value="45" aria-label="音量"><div class="audioTop"><button id="audioMute">ミュート</button><button id="audioClose">完了</button></div></aside></main><script>window.addEventListener('error',function(e){var m=document.getElementById('menu');if(m&&!m.hidden&&!m.querySelector('[data-action]'))m.innerHTML='<h1>TAG BATTLE</h1><p>起動エラー / Startup error</p><p></p>',m.lastElementChild.textContent=e.message||'JavaScript error';});</script><script>'use strict';
 const $=id=>document.getElementById(id), W=1100,H=720, BLUE='#37b9ff',RED='#ff5564';
 const platforms=[[20,680,1060,20],[140,570,310,12],[650,570,310,12],[395,460,310,12],[100,350,260,12],[740,350,260,12],[390,240,320,12],[120,130,180,12],[800,130,180,12]].map(([l,t,w,h])=>({l,t,r:l+w,b:t+h,w,h}));
 const tops=[...platforms].sort((a,b)=>a.t-b.t), bottoms=[...platforms].sort((a,b)=>b.b-a.b);
@@ -152,7 +165,7 @@ function renderMenu(){
  const toolbar=game?$('gamebar'):document.querySelector('.headbuttons');for(const id of ['audioBtn','lang']){const el=$(id);if(el.parentElement!==toolbar){if(game)toolbar.insertBefore(el,$('fps'));else toolbar.append(el);}}
  updateScreenText();
  $('menu').hidden=!!game;$('play').hidden=!game;$('app').classList.toggle('playing',!!game);$('app').classList.toggle('paused',!!game&&paused);$('app').classList.toggle('finished',!!game?.winner);$('pauseBtn').disabled=!!game?.winner;
- $('titleBtn').textContent=tr('Title');$('pauseBtn').textContent=tr(paused?'Resume':'Pause');$('touchBtn').textContent=tr('Touch');$('skillLabel').textContent=tr('Skill');$('ultLabel').textContent=tr('Ultimate');
+ $('titleBtn').textContent=tr('Title');syncPauseUI();$('touchBtn').textContent=tr('Touch');$('skillLabel').textContent=tr('Skill');$('ultLabel').textContent=tr('Ultimate');
  if(game){renderResult();return;}
  if(menu==='mode'){$('menu').innerHTML=`<h1>${tr('Choose your side')}</h1><p>${tr('Turn your phone sideways for a larger arena.')}</p><div class="twocol">${['runner','oni'].map((r,j)=>`<button class="rolecard" style="--accent:${j?RED:BLUE}" data-action="role:${r}"><img src="${imgURL(j?'oni':'nige')}" alt=""><strong>${tr(j?'Oni':'Runner')}</strong><small>${tr(j?'Catch the runner':'Survive until time runs out')}</small></button>`).join('')}</div>`;return;}
  const slot=i=>{let n=choices[i][selected[i]],locked=cpuSlot(i)&&cpuRandom;return `<div class="slot"><div class="slothead">${tr(i%2?'Ultimate':'Skill')}</div><div class="pick">${locked?`<div class="ability muted">↝ ${tr('Random each match')}</div>`:`${button('‹','prev:'+i)}<div class="ability"><img src="${imgURL(icons[n])}" alt=""><strong>${tr(n)}</strong></div>${button('›','next:'+i)}`}</div></div>`;};
@@ -172,6 +185,8 @@ function physics(a,dt,d,jump){
  let old=a.y;a.vy=Math.min(900,a.vy+1350*dt);a.y+=a.vy*dt;a.ground=false;
  if(a.vy>=0){for(const p of tops){if(old<=p.t&&p.t<=a.y&&a.x+half>p.l&&a.x-half<p.r){a.y=p.t;a.vy=0;a.ground=true;break;}}}else{for(const p of bottoms){if(a.y-a.size<=p.b&&p.b<=old-a.size&&a.x+half>p.l&&a.x-half<p.r){a.y=p.b+a.size;a.vy=0;break;}}}if(a.y-a.size<90){a.y=90+a.size;a.vy=Math.max(0,a.vy);}
 }
+// Shared CPU deadline: all actors and all physics ticks in one animation frame.
+let aiDeadline=Infinity, frameAIMs=0, frameSearches=0;
 class AI{
  constructor(flee,level){Object.assign(this,{flee,level,plan:[],remaining:0,d:0,last:null,hidden:false,searchDir:1,dropTime:0,dropDir:0,replanWait:0,ms:0});}
  control(a,target,dt,mines=[],clone=null){
@@ -186,13 +201,17 @@ class AI{
  if(!a.ground)return [Math.abs(delta)>8?Math.sign(delta):0,false];
  const expert=this.flee&&this.level===3, threats=[target,...(expert&&clone?[clone]:[])];
  const score=c=>{let dx=Math.abs(c.x-target.x),dy=Math.abs(c.y-target.y);if(!this.flee)return dx+1.7*dy;let edge=Math.max(0,100-Math.min(c.x-35,W-35-c.x));if(!expert)return -(dx+1.3*dy)+edge*.8;let nearest=Math.min(...threats.map(q=>Math.abs(c.x-q.x)+1.15*Math.abs(c.y-q.y)));let support=platforms.find(p=>Math.abs(p.t-c.y)<2&&p.l<c.x+c.size/2&&p.r>c.x-c.size/2);let exits=support?[support.l-c.size/2,support.r+c.size/2].filter(x=>x>35&&x<W-35).length:0;return -Math.min(nearest,520)+edge*1.6+(exits<2&&nearest<260?140:0);};
- const start=performance.now(), step=1/30;let beam=[{c:a,cost:0,first:null,t:0}],best=null,seen=new Set();
- for(let depth=0;depth<this.level;depth++){let next=[];outer:for(const src of beam){for(const jump of [false,true])for(const d of [-1,0,1])for(const sw of (jump?[.20,.40,.65]:[.20,.42,.70]))for(const d2 of (jump?[-1,0,1]:[d])){
- if(depth>0&&performance.now()-start>5)break outer;
+ const start=performance.now();
+ // If the frame's search budget is spent, continue moving until the next frame.
+ if(start>=aiDeadline||(mobile&&frameSearches>=1)){return [this.d||Math.sign(delta),false];}
+ frameSearches++;
+ const deadline=Math.min(aiDeadline,start+(mobile?4.5:6)), step=1/30;let beam=[{c:a,cost:0,first:null,t:0}],best=null,seen=new Set();
+ for(let depth=0;depth<this.level;depth++){let next=[];outer:for(const src of beam){for(const swIndex of [0,1,2])for(const jump of [true,false])for(const d of [Math.sign(delta)||1,-(Math.sign(delta)||1),0])for(const sw of [ (jump?[.40,.20,.65]:[.42,.20,.70])[swIndex] ])for(const d2 of (jump?(d===0?[0,Math.sign(delta)||1,-(Math.sign(delta)||1)]:[d,-d,0]):[d])){
+ if(performance.now()>=deadline)break outer;
  let c={...src.c},t=0,risk=0,moved=false;for(let k=0;k<(jump?44:54);k++){physics(c,step,t<sw?d:d2,jump&&k===0);t+=step;moved=moved||!c.ground;if(expert){let gap=Math.min(...threats.map(q=>Math.abs(c.x-q.x)+1.15*Math.abs(c.y-q.y)))-Math.min(220,(src.t+t)*145);risk+=Math.max(0,105-gap)*step*4;if(mines.some(m=>overlap(box(c),m.r)))risk+=180*step;}if(jump?(moved&&c.ground||k>=5&&!moved):(t>=sw&&c.ground))break;}
  if(!c.ground||(c.x-src.c.x)**2+(c.y-src.c.y)**2<16)continue;let key=Math.round(c.x/25)+','+Math.round(c.y/15);if(seen.has(key)&&!expert)continue;seen.add(key);let cost=src.cost+t*35+risk,item={c,cost,value:score(c)+cost,first:src.first||[d,jump,Math.min(t,sw),d2,Math.max(0,t-sw)],t:src.t+t};next.push(item);if(!best||item.value<best.value)best=item;
  }}if(!next.length)break;next.sort((a,b)=>a.value-b.value);let uniq=new Set();beam=[];for(const item of next){let key=Math.round(item.c.x/25)+','+Math.round(item.c.y/15);if(uniq.has(key))continue;uniq.add(key);beam.push(item);if(beam.length>=(this.level===1?1:expert?4:3))break;}if(!this.flee&&best.value<40)break;}
- this.ms=performance.now()-start;if(!best)return [Math.sign(delta),false];let [d,jump,duration,d2,tail]=best.first;this.d=d;this.remaining=Math.max(dt,.12,duration);this.plan=tail>.025?[[d2,tail]]:[];return [d,jump];
+ this.ms=performance.now()-start;frameAIMs+=this.ms;if(!best)return [Math.sign(delta),false];let [d,jump,duration,d2,tail]=best.first;this.d=d;this.remaining=Math.max(dt,.12,duration);this.plan=tail>.025?[[d2,tail]]:[];return [d,jump];
  }
 }
 class Game{
@@ -210,9 +229,12 @@ function sprite(n,x,y,w,h,alpha=1){let i=images[n];if(!i||!i.complete||!i.natura
 function effect(n,x,y,size,alpha=1){sprite(n,x-size/2,y-size/2,size,size,alpha);}
 function text(t,x,y,c='#edf3fa',size=22,align='left',weight='500'){ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
 function drawChar(a,time){let frame=Math.floor(time*1000/120),n=a.kind==='runner'?'nige':a.kind==='clone'?'hunter':'oni';if(a.slow)n=a.kind==='runner'?'slow2':'slow';if(a.stun)n=a.kind==='runner'?'biri'+(frame%4+1):'slow3';else if(a.wrap)n=['bag','bag2','bag3'][frame%3];else if(a.boost)n=['fast','fast2'][frame%2];let r=box(a);if(!sprite(n,r.l,r.t,a.size,a.size,a.ghost?.25:1)){ctx.globalAlpha=a.ghost?.25:1;rect(r.l,r.t,a.size,a.size,a.kind==='runner'?BLUE:a.kind==='clone'?'#d26eff':RED);ctx.globalAlpha=1;}if(a.stun){ctx.strokeStyle='#ffe650';ctx.lineWidth=2;ctx.strokeRect(r.l-3,r.t-3,a.size+6,a.size+6);}}
-function draw(){if(!game)return;let g=game;rect(0,0,W,H,'#121b2c');for(let x=0;x<W;x+=50)rect(x,90,1,H-90,'#192438');for(let y=90;y<H;y+=50)rect(0,y,W,1,'#192438');for(const p of platforms){ctx.fillStyle='#536c91';ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(p.l,p.t,p.w,p.h,4);else ctx.rect(p.l,p.t,p.w,p.h);ctx.fill();}for(const s of g.shots)effect('snow_ball',s.x,s.y,18);for(const m of g.mines)sprite(['mine1','mine2','mine3'][Math.floor(m.t*4)%3],m.r.l,m.r.t,36,10);if(g.recall)effect('area1',g.recall.x,g.recall.y-15,40,.6);if(g.blast){ctx.beginPath();ctx.arc(g.blast.x,g.blast.y,240,0,Math.PI*2);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.stroke();effect('ban',g.blast.x,g.blast.y,480,.33);}for(const f of g.fx)effect(f.color===BLUE?'impactaura':'ban3',f.x,f.y,Math.max(4,2*f.r*(1-f.t/.5)),clamp(f.t*450/255,0,1));drawChar(g.a,g.elapsed);drawChar(g.b,g.elapsed);if(g.clone)drawChar(g.clone,g.elapsed);
+const stageCanvas=document.createElement('canvas');stageCanvas.width=W;stageCanvas.height=H;
+const stageCtx=stageCanvas.getContext('2d',{alpha:false});
+(function(){const c=stageCtx;c.fillStyle='#121b2c';c.fillRect(0,0,W,H);c.fillStyle='#192438';for(let x=0;x<W;x+=50)c.fillRect(x,90,1,H-90);for(let y=90;y<H;y+=50)c.fillRect(0,y,W,1);c.fillStyle='#536c91';for(const p of platforms){c.beginPath();if(typeof c.roundRect==='function')c.roundRect(p.l,p.t,p.w,p.h,4);else c.rect(p.l,p.t,p.w,p.h);c.fill();}})();
+function draw(){if(!game)return;let g=game;ctx.drawImage(stageCanvas,0,0);for(const s of g.shots)effect('snow_ball',s.x,s.y,18);for(const m of g.mines)sprite(['mine1','mine2','mine3'][Math.floor(m.t*4)%3],m.r.l,m.r.t,36,10);if(g.recall)effect('area1',g.recall.x,g.recall.y-15,40,.6);if(g.blast){ctx.beginPath();ctx.arc(g.blast.x,g.blast.y,240,0,Math.PI*2);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.stroke();effect('ban',g.blast.x,g.blast.y,480,.33);}for(const f of g.fx)effect(f.color===BLUE?'impactaura':'ban3',f.x,f.y,Math.max(4,2*f.r*(1-f.t/.5)),clamp(f.t*450/255,0,1));drawChar(g.a,g.elapsed);drawChar(g.b,g.elapsed);if(g.clone)drawChar(g.clone,g.elapsed);
  for(let i=0;i<4;i++){let n=g.names[i],x=i<2?20:800,y=10+i%2*36,c=i<2?BLUE:RED,who=cpuSlot(i)?'CPU':i%2?'B':'V',avail=n==='Mine'?g.mines.length<3:g.cd[i]<=0;let status=n==='Mine'?(3-g.mines.length)+'/3':avail?tr('READY'):g.cd[i].toFixed(1);sprite(avail?(readyIcons[n]||icons[n]):icons[n],x,y,26,26,avail?1:.59);text(who+'  '+tr(n)+'  '+status,x+32,y+11,c,19);if(n==='Mine'){for(let j=0;j<3;j++)rect(x+j*94,y+27,90,5,j<3-g.mines.length?c:'#2d3a50');}else{rect(x,y+27,280,5,'#2d3a50');rect(x,y+27,280*(1-g.cd[i]/g.cdmax[i]),5,c);}}
- text(g.limit===null?'∞':Math.max(0,g.limit-g.elapsed).toFixed(1),550,35,'#edf3fa',56,'center','800');if(g.limit===null)text(g.elapsed.toFixed(1)+'s',550,76,'#a8b9cc',20,'center');if(paused&&!g.winner){rect(0,90,W,H-90,'#08111b99');text(tr('Paused'),550,360,'#fff',45,'center','700');}
+ text(g.limit===null?'∞':Math.max(0,g.limit-g.elapsed).toFixed(1),550,35,'#edf3fa',56,'center','800');if(g.limit===null)text(g.elapsed.toFixed(1)+'s',550,76,'#a8b9cc',20,'center');
 }
 function renderResult(){let r=$('result');r.hidden=!game?.winner;$('app').classList.toggle('finished',!r.hidden);$('pauseBtn').disabled=!r.hidden;$('controls').style.visibility=r.hidden?'visible':'hidden';if(r.hidden)return;let won=(game.winner==='RUNNER WINS!')===(game.role==='runner');r.innerHTML=`<h2 style="color:${won?'#70d4b2':'#ff8290'}">${tr(won?'YOU WIN!':'YOU LOSE!')}</h2><div>${tr(game.winner)} · ${game.elapsed.toFixed(1)} s</div><div>${button('Rematch','rematch','class="primary"')} ${button('Title','title')}</div>`;}
 $('result').addEventListener('click',e=>{let a=e.target.closest('[data-action]')?.dataset.action;if(a==='rematch')startGame();if(a==='title')toTitle();});
@@ -220,10 +242,11 @@ const keys=new Set(),pointers=new Map();let jumpPending=false,acc=0,last=perform
 function clearInput(){keys.clear();if(padId!==null&&typeof padId==='number'){try{if(pad.hasPointerCapture(padId))pad.releasePointerCapture(padId);}catch{}}for(const [id,k] of pointers){if(typeof id==='number'){const b=document.querySelector('[data-key="'+k+'"]');try{if(b?.hasPointerCapture(id))b.releasePointerCapture(id);}catch{}}}pointers.clear();resetPad();jumpPending=false;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));}
 function startGame(){lockLandscape();unlockAudio();sfx('start');game=new Game();paused=false;acc=0;clearInput();renderMenu();}
 function toTitle(){game=null;role=null;menu='mode';paused=false;clearInput();renderMenu();}
-function pause(){if(game&&!game.winner){paused=!paused;acc=0;clearInput();$('app').classList.toggle('paused',paused);$('pauseBtn').textContent=tr(paused?'Resume':'Pause');}}
+function syncPauseUI(){ $('pauseBtn').textContent=tr(paused?'Resume':'Pause');$('resumeBtn').textContent=tr('Resume');$('pauseHeading').textContent=tr('Paused');$('pauseOverlay').hidden=!(game&&paused&&!game.winner);$('app').classList.toggle('paused',!!game&&paused); }
+function pause(){if(game&&!game.winner){paused=!paused;acc=0;clearInput();syncPauseUI();}}
 function action(k){if(!game||game.winner||paused||blocked)return;if(k==='jump')jumpPending=true;if(k==='skill'||k==='ult')game.skill((game.role==='oni'?2:0)+(k==='ult'?1:0));}
 function toggleLang(){lang=lang==='ja'?'en':'ja';renderMenu();}
-$('lang').onclick=toggleLang;$('titleBtn').onclick=toTitle;$('pauseBtn').onclick=pause;$('touchBtn').onclick=()=>{touch=!touch;$('app').classList.toggle('touch',touch);clearInput();};$('app').classList.toggle('touch',touch);
+$('lang').onclick=toggleLang;$('titleBtn').onclick=toTitle;$('pauseBtn').onclick=pause;$('resumeBtn').onclick=()=>{if(paused)pause();};$('touchBtn').onclick=()=>{touch=!touch;$('app').classList.toggle('touch',touch);clearInput();};$('app').classList.toggle('touch',touch);
 function updateScreenText(){const jp=lang==='ja';$('moveHint').textContent=jp?'左右にスワイプ':'Swipe left / right';$('movePad').setAttribute('aria-label',jp?'左右にスワイプして移動':'Swipe to move');}
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 let rotated=false,layoutWidth=0,layoutHeight=0;
@@ -256,17 +279,21 @@ document.addEventListener('touchmove',e=>{if(e.target.closest?.('#controls')&&e.
 
 // A touch tap activates UI on release, even while another finger is on a game control.
 // Suppress the subsequent compatibility click so pause/resume cannot toggle twice.
-const uiSelector='#gamebar button,#result button,#menu button,#audioPanel button,header button';
+const uiSelector='#gamebar button:not(#pauseBtn),#result button,#menu button,#audioPanel button,header button';
 const uiTaps=new Map();let recentUITap=null;
 function uiButton(target){return target.closest?.(uiSelector);}
 function beginUITap(id,b,x,y){if(!b||b.disabled)return false;uiTaps.set(id,{b,x,y});return true;}
 function finishUITap(id,x,y){const t=uiTaps.get(id);uiTaps.delete(id);if(!t||!t.b.isConnected||t.b.disabled)return false;const r=t.b.getBoundingClientRect();if(Math.hypot(x-t.x,y-t.y)>24||x<r.left-7||x>r.right+7||y<r.top-7||y>r.bottom+7)return false;recentUITap={x,y,time:performance.now()};t.b.click();return true;}
 document.addEventListener('click',e=>{if(e.isTrusted&&recentUITap&&performance.now()-recentUITap.time<700&&Math.hypot(e.clientX-recentUITap.x,e.clientY-recentUITap.y)<30&&(e.pointerType==='touch'||e.sourceCapabilities?.firesTouchEvents||e.detail!==0)){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+// Pause/resume are immediate on touch-down; other menu actions retain release semantics.
+function immediatePauseTap(e,x,y){const b=e.target.closest?.('#pauseBtn,#resumeBtn');if(!b||b.disabled||!game||game.winner)return false;if(e.cancelable)e.preventDefault();recentUITap={x,y,time:performance.now()};b.click();return true;}
 if(window.PointerEvent){
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')immediatePauseTap(e,e.clientX,e.clientY);},{capture:true,passive:false});
  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const b=uiButton(e.target);if(beginUITap(e.pointerId,b,e.clientX,e.clientY)){e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}}},{capture:true,passive:false});
  document.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&uiTaps.has(e.pointerId)){e.preventDefault();finishUITap(e.pointerId,e.clientX,e.clientY);}},{capture:true,passive:false});
  for(const name of ['pointercancel','lostpointercapture'])document.addEventListener(name,e=>uiTaps.delete(e.pointerId),true);
 }else{
+ document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(t)immediatePauseTap(e,t.clientX,t.clientY);},{capture:true,passive:false});
  document.addEventListener('touchstart',e=>{const b=uiButton(e.target);if(!b)return;for(const t of e.changedTouches)beginUITap(t.identifier,b,t.clientX,t.clientY);},{capture:true,passive:true});
  document.addEventListener('touchend',e=>{for(const t of e.changedTouches)if(uiTaps.has(t.identifier)){if(e.cancelable)e.preventDefault();finishUITap(t.identifier,t.clientX,t.clientY);}},{capture:true,passive:false});
  document.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)uiTaps.delete(t.identifier);},true);
@@ -286,7 +313,17 @@ for(const b of document.querySelectorAll('[data-key]')){
 }
 window.addEventListener('blur',()=>{clearInput();if(!mobile&&game&&!game.winner&&!paused)pause();});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(game&&!game.winner&&!paused)pause();}});
 const held=k=>[...keys].some(code=>mapping[code]===k)||[...pointers.values()].includes(k)||(k==='left'&&padDirection<0)||(k==='right'&&padDirection>0);
-function loop(now){let dt=Math.min(.067,Math.max(0,(now-last)/1000));last=now;if(dt>0)fps=fps*.93+.07/dt;if(game&&!paused&&!game.winner&&!blocked){acc+=dt;let steps=0;while(acc>=1/60&&steps<4){game.update(1/60,Number(held('right'))-Number(held('left')),jumpPending);jumpPending=false;acc-=1/60;steps++;}if(steps>=4)acc=0;}draw();const fpsText=debug&&game?`FPS ${Math.round(fps)} | AI ${Math.max(game.ai.ms,game.escape.ms,game.cloneAI.ms).toFixed(1)} ms`:'';if($('fps').textContent!==fpsText)$('fps').textContent=fpsText;requestAnimationFrame(loop);}
+let lastDrawGame=null,lastDrawElapsed=-1,lastDrawLang='',lastDrawPaused=false,lastDrawAt=0,aiDisplay=0,debugAt=0;
+function loop(now){
+ let raw=Math.max(0,(now-last)/1000),dt=Math.min(.067,raw);last=now;if(raw>0)fps=fps*.93+.07/raw;
+ aiDeadline=performance.now()+(mobile?5:8);frameAIMs=0;frameSearches=0;
+ if(game&&!paused&&!game.winner&&!blocked){acc+=dt;let steps=0;while(acc>=1/60&&steps<4&&!game.winner){game.update(1/60,Number(held('right'))-Number(held('left')),jumpPending);jumpPending=false;acc-=1/60;steps++;}if(steps>=4)acc=0;}
+ // Static paused/result frames do not continuously redraw. Refresh at low rate for late-decoded assets.
+ if(game&&(game!==lastDrawGame||game.elapsed!==lastDrawElapsed||lang!==lastDrawLang||paused!==lastDrawPaused||now-lastDrawAt>500)){draw();lastDrawGame=game;lastDrawElapsed=game.elapsed;lastDrawLang=lang;lastDrawPaused=paused;lastDrawAt=now;}
+ aiDisplay=Math.max(frameAIMs,aiDisplay*.96);
+ if(now-debugAt>250){debugAt=now;const fpsText=debug&&game?`FPS ${Math.round(fps)} | AI ${aiDisplay.toFixed(1)} ms`:'';if($('fps').textContent!==fpsText)$('fps').textContent=fpsText;}
+ requestAnimationFrame(loop);
+}
 document.documentElement.classList.toggle('standalone',standalone());
 renderMenu();refreshOrientation();if(standalone())lockLandscape();requestAnimationFrame(loop);
 if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(e=>console.warn('Offline setup:',e)));}
